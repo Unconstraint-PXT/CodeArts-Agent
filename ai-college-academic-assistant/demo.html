@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高校AI学术事务轻量化助手 - 交互Demo</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Microsoft YaHei', sans-serif; background: #f0f2f5; color: #333; }
+.login-wrap { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.login-card { background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,0.1); padding: 40px; width: 400px; }
+.login-card h2 { text-align: center; margin-bottom: 30px; color: #409eff; }
+.form-item { margin-bottom: 20px; }
+.form-item label { display: block; margin-bottom: 8px; font-weight: bold; }
+.form-item input { width: 100%; padding: 10px; border: 1px solid #dcdfe6; border-radius: 4px; font-size: 14px; }
+.btn { width: 100%; padding: 12px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; color: #fff; }
+.btn-primary { background: #409eff; }
+.btn-success { background: #67c23a; }
+.btn-danger { background: #f56c6c; }
+.btn-warning { background: #e6a23c; }
+.btn-sm { padding: 6px 16px; font-size: 13px; width: auto; }
+.btn:hover { opacity: 0.85; }
+.tip { background: #e8f4ff; color: #409eff; padding: 10px; border-radius: 4px; font-size: 12px; margin-top: 15px; line-height: 1.6; }
+.app { display: none; }
+.header { background: #409eff; color: #fff; padding: 0 20px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+.header.teacher { background: #67c23a; }
+.header.admin { background: #e6a23c; }
+.container { display: flex; height: calc(100vh - 60px); }
+.sidebar { width: 200px; background: #f5f7fa; border-right: 1px solid #e4e7ed; }
+.sidebar ul { list-style: none; }
+.sidebar li { padding: 15px 20px; cursor: pointer; border-left: 3px solid transparent; }
+.sidebar li:hover { background: #ecf5ff; }
+.sidebar li.active { background: #ecf5ff; border-left-color: #409eff; color: #409eff; font-weight: bold; }
+.main { flex: 1; padding: 20px; overflow-y: auto; }
+.main h3 { margin-bottom: 20px; color: #303133; }
+table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+th, td { border: 1px solid #ebeef5; padding: 12px; text-align: left; }
+th { background: #f5f7fa; font-weight: bold; }
+tr:hover { background: #f5f7fa; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; }
+.tag-success { background: #f0f9eb; color: #67c23a; }
+.tag-warning { background: #fdf6ec; color: #e6a23c; }
+.tag-danger { background: #fef0f0; color: #f56c6c; }
+.tag-info { background: #f4f4f5; color: #909399; }
+.card { background: #fff; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); padding: 20px; margin-bottom: 15px; }
+.card-title { font-weight: bold; margin-bottom: 10px; color: #303133; }
+.upload-area { border: 2px dashed #dcdfe6; border-radius: 6px; padding: 40px; text-align: center; cursor: pointer; }
+.upload-area:hover { border-color: #409eff; color: #409eff; }
+.desc-table { width: 100%; }
+.desc-table td { border: none; }
+.desc-table td:first-child { width: 120px; font-weight: bold; color: #909399; }
+.flex { display: flex; gap: 10px; align-items: center; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.mt-15 { margin-top: 15px; }
+.mb-15 { margin-bottom: 15px; }
+.score-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+.total-score { font-size: 20px; font-weight: bold; color: #409eff; text-align: right; margin-top: 10px; }
+.check-item { padding: 10px; border-left: 3px solid #67c23a; margin-bottom: 8px; background: #f9f9f9; }
+.check-item.fail { border-left-color: #f56c6c; }
+.check-item.warn { border-left-color: #e6a23c; }
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; }
+.modal { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); background: #fff; border-radius: 8px; padding: 30px; width: 500px; max-height: 80vh; overflow-y: auto; }
+.modal h3 { margin-bottom: 20px; }
+.form-row { display: flex; gap: 15px; margin-bottom: 15px; }
+.form-row > div { flex: 1; }
+select { width: 100%; padding: 10px; border: 1px solid #dcdfe6; border-radius: 4px; }
+textarea { width: 100%; padding: 10px; border: 1px solid #dcdfe6; border-radius: 4px; }
+.empty { text-align: center; color: #c0c4cc; padding: 40px; }
+</style>
+</head>
+<body>
+
+<!-- 登录页 -->
+<div id="loginPage" class="login-wrap">
+  <div class="login-card">
+    <h2>高校AI学术事务轻量化助手</h2>
+    <div class="form-item">
+      <label>账号</label>
+      <input id="username" placeholder="学号/工号/admin" value="2026001">
+    </div>
+    <div class="form-item">
+      <label>密码</label>
+      <input id="password" type="password" value="123456">
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">登 录</button>
+    <div class="tip">
+      测试账号：<br>
+      学生：2026001 / 123456<br>
+      教师：T001 / 123456<br>
+      管理员：admin / admin123
+    </div>
+  </div>
+</div>
+
+<!-- 应用主体 -->
+<div id="app" class="app">
+  <div id="header" class="header">
+    <span id="appTitle" style="font-size: 18px;">学生端 - 高校AI学术事务助手</span>
+    <div class="flex">
+      <span id="userName"></span>
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);" onclick="logout()">退出</button>
+    </div>
+  </div>
+  <div class="container">
+    <div id="sidebar" class="sidebar"><ul id="menuList"></ul></div>
+    <div id="mainContent" class="main"></div>
+  </div>
+</div>
+
+<!-- 弹窗 -->
+<div id="modalOverlay" class="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+// ========== 模拟数据 ==========
+const DB = {
+  students: [
+    {no:'2026001',name:'张三',class:'计算机1班',major:'计算机科学与技术',grade:'2026级',pwd:'123456'},
+    {no:'2026002',name:'李四',class:'计算机1班',major:'计算机科学与技术',grade:'2026级',pwd:'123456'},
+    {no:'2026003',name:'王五',class:'计算机1班',major:'计算机科学与技术',grade:'2026级',pwd:'123456'},
+    {no:'2026004',name:'赵六',class:'计算机2班',major:'计算机科学与技术',grade:'2026级',pwd:'123456'},
+    {no:'2026005',name:'孙七',class:'计算机2班',major:'计算机科学与技术',grade:'2026级',pwd:'123456'},
+    {no:'2026006',name:'周八',class:'软件1班',major:'软件工程',grade:'2026级',pwd:'123456'},
+    {no:'2026007',name:'吴九',class:'软件1班',major:'软件工程',grade:'2026级',pwd:'123456'},
+  ],
+  teachers: [
+    {no:'T001',name:'刘老师',classes:['计算机1班','计算机2班'],pwd:'123456'},
+    {no:'T002',name:'陈老师',classes:['软件1班'],pwd:'123456'},
+  ],
+  rules: [
+    {id:'r1',name:'国家级学科竞赛一等奖',keyword:'竞赛',org:'教育部',score:5.0,category:'学科竞赛',cap:10.0,months:48,status:'启用'},
+    {id:'r2',name:'省级学科竞赛一等奖',keyword:'竞赛',org:'教育厅',score:3.0,category:'学科竞赛',cap:10.0,months:48,status:'启用'},
+    {id:'r3',name:'校级奖学金',keyword:'奖学金',org:null,score:2.0,category:'荣誉称号',cap:6.0,months:null,status:'启用'},
+    {id:'r4',name:'优秀学生干部',keyword:'优秀',org:null,score:1.5,category:'荣誉称号',cap:6.0,months:null,status:'启用'},
+    {id:'r5',name:'文体活动奖',keyword:'活动',org:null,score:1.0,category:'文体活动',cap:4.0,months:24,status:'启用'},
+    {id:'r6',name:'志愿服务证书',keyword:'志愿',org:null,score:0.5,category:'社会实践',cap:3.0,months:24,status:'启用'},
+    {id:'r7',name:'社会实践优秀',keyword:'实践',org:null,score:1.0,category:'社会实践',cap:3.0,months:24,status:'启用'},
+  ],
+  certificates: [
+    {id:'c1',student:'2026001',name:'全国大学生数学建模竞赛一等奖',org:'教育部',date:'2026-09-15',number:'MCM2026-001',format:'pdf',size:2048000,ocr:'识别成功',dup:'正常',scores:[{rule:'r1',name:'国家级学科竞赛一等奖',cat:'学科竞赛',score:5.0}]},
+    {id:'c2',student:'2026001',name:'校级一等奖学金',org:'计算机学院',date:'2026-10-01',number:'XLX2026-001',format:'jpg',size:1024000,ocr:'识别成功',dup:'正常',scores:[{rule:'r3',name:'校级奖学金',cat:'荣誉称号',score:2.0}]},
+    {id:'c3',student:'2026001',name:'优秀学生干部称号',org:'校团委',date:'2026-06-30',number:null,format:'png',size:512000,ocr:'识别成功',dup:'正常',scores:[{rule:'r4',name:'优秀学生干部',cat:'荣誉称号',score:1.5}]},
+    {id:'c4',student:'2026002',name:'全国大学生程序设计竞赛二等奖',org:'教育部',date:'2026-08-20',number:'ACM2026-002',format:'pdf',size:1536000,ocr:'识别成功',dup:'正常',scores:[{rule:'r1',name:'国家级学科竞赛一等奖',cat:'学科竞赛',score:3.0}]},
+    {id:'c5',student:'2026003',name:'省级数学竞赛一等奖',org:'教育厅',date:'2026-07-10',number:'SX2026-003',format:'pdf',size:1280000,ocr:'识别成功',dup:'正常',scores:[{rule:'r2',name:'省级学科竞赛一等奖',cat:'学科竞赛',score:3.0}]},
+    {id:'c6',student:'2026004',name:'文体活动优秀奖',org:'校学生会',date:'2026-05-15',number:null,format:'jpg',size:768000,ocr:'识别成功',dup:'正常',scores:[{rule:'r5',name:'文体活动奖',cat:'文体活动',score:1.0}]},
+    {id:'c7',student:'2026005',name:'志愿服务证书',org:'市团委',date:'2026-04-20',number:'ZY2026-005',format:'png',size:256000,ocr:'识别成功',dup:'正常',scores:[{rule:'r6',name:'志愿服务证书',cat:'社会实践',score:0.5}]},
+  ],
+  declarations: [
+    {id:'d1',student:'2026001',semester:'2026-2027-1',status:'已通过',score:8.5,materials:['c1','c2','c3'],submitTime:'2026-10-15 10:30',teacher:'T001',opinion:''},
+    {id:'d2',student:'2026002',semester:'2026-2027-1',status:'待审核',score:3.0,materials:['c4'],submitTime:'2026-10-20 14:00',teacher:null,opinion:null},
+    {id:'d3',student:'2026003',semester:'2026-2027-1',status:'待审核',score:3.0,materials:['c5'],submitTime:'2026-10-22 09:15',teacher:null,opinion:null},
+    {id:'d4',student:'2026004',semester:'2026-2027-1',status:'草稿',score:1.0,materials:['c6'],submitTime:null,teacher:null,opinion:null},
+  ],
+  rankings: [],
+  precheckReports: [],
+};
+
+let currentUser = null;
+let currentRole = null;
+
+// ========== 登录 ==========
+function doLogin() {
+  const u = document.getElementById('username').value;
+  const p = document.getElementById('password').value;
+  const student = DB.students.find(s => s.no === u && s.pwd === p);
+  const teacher = DB.teachers.find(t => t.no === u && t.pwd === p);
+  if (student) { currentUser = student; currentRole = 'student'; showApp(); }
+  else if (teacher) { currentUser = teacher; currentRole = 'teacher'; showApp(); }
+  else if (u === 'admin' && p === 'admin123') { currentUser = {no:'admin',name:'管理员'}; currentRole = 'admin'; showApp(); }
+  else { alert('账号或密码错误'); }
+}
+
+function logout() {
+  currentUser = null; currentRole = null;
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+function showApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  const header = document.getElementById('header');
+  const title = document.getElementById('appTitle');
+  header.className = 'header';
+  if (currentRole === 'student') { title.textContent = '学生端 - 高校AI学术事务助手'; }
+  else if (currentRole === 'teacher') { title.textContent = '教师端 - 高校AI学术事务助手'; header.classList.add('teacher'); }
+  else { title.textContent = '管理端 - 高校AI学术事务助手'; header.classList.add('admin'); }
+  document.getElementById('userName').textContent = `${currentUser.name} (${currentUser.no})`;
+  renderMenu();
+}
+
+// ========== 菜单 ==========
+const MENUS = {
+  student: [
+    {key:'certs', label:'证书管理', fn:renderStudentCerts},
+    {key:'decls', label:'我的申报', fn:renderStudentDecls},
+    {key:'generate', label:'生成申报表', fn:renderGenerateDecl},
+  ],
+  teacher: [
+    {key:'pending', label:'待审核申报', fn:renderPending},
+    {key:'precheck', label:'AI预审', fn:renderPrecheck},
+    {key:'ranking', label:'排名计算', fn:renderRanking},
+    {key:'reports', label:'报表导出', fn:renderReports},
+  ],
+  admin: [
+    {key:'rules', label:'加分规则管理', fn:renderRules},
+  ],
+};
+
+function renderMenu() {
+  const menu = MENUS[currentRole];
+  const list = document.getElementById('menuList');
+  list.innerHTML = menu.map((m,i) => `<li class="${i===0?'active':''}" onclick="switchMenu('${m.key}',this)">${m.label}</li>`).join('');
+  menu[0].fn();
+}
+
+function switchMenu(key, el) {
+  document.querySelectorAll('#menuList li').forEach(li => li.classList.remove('active'));
+  el.classList.add('active');
+  const item = MENUS[currentRole].find(m => m.key === key);
+  if (item) item.fn();
+}
+
+function setMain(html) { document.getElementById('mainContent').innerHTML = html; }
+
+function tag(status) {
+  const map = {'已通过':'tag-success','待审核':'tag-warning','已驳回':'tag-danger','草稿':'tag-info','识别成功':'tag-success','识别失败':'tag-danger','待识别':'tag-info','正常':'tag-success','重复-无效':'tag-danger','启用':'tag-success','禁用':'tag-info'};
+  return `<span class="tag ${map[status]||'tag-info'}">${status}</span>`;
+}
+
+// ========== 学生端-证书管理 ==========
+function renderStudentCerts() {
+  const certs = DB.certificates.filter(c => c.student === currentUser.no);
+  let html = `<h3>证书管理</h3>
+    <div class="card">
+      <div class="upload-area" onclick="simulateUpload()">
+        <p style="font-size:40px;">📄</p>
+        <p>点击上传证书（支持 JPG/PNG/PDF，≤10MB）</p>
+      </div>
+    </div>`;
+  if (certs.length === 0) {
+    html += `<div class="empty">暂无证书，请上传</div>`;
+  } else {
+    html += `<table><tr><th>证书名称</th><th>颁发机构</th><th>获得日期</th><th>OCR状态</th><th>加分</th><th>操作</th></tr>`;
+    certs.forEach(c => {
+      const score = c.scores.reduce((s,x) => s+x.score, 0);
+      html += `<tr><td>${c.name}</td><td>${c.org}</td><td>${c.date}</td><td>${tag(c.ocr)}</td><td>${score}分</td><td><button class="btn btn-sm btn-primary" onclick="showCertDetail('${c.id}')">详情</button></td></tr>`;
+    });
+    html += `</table>`;
+  }
+  setMain(html);
+}
+
+function simulateUpload() {
+  const names = ['全国大学生英语竞赛一等奖','省级物理竞赛二等奖','校级三好学生','社会实践优秀个人'];
+  const name = names[Math.floor(Math.random()*names.length)];
+  const id = 'c' + Date.now();
+  const newCert = {id, student:currentUser.no, name, org:'教育部', date:'2026-10-25', number:'CERT-'+Date.now(), format:'pdf', size:1024000, ocr:'识别成功', dup:'正常', scores:[]};
+  const rule = DB.rules.find(r => name.includes(r.keyword));
+  if (rule) { newCert.scores.push({rule:rule.id, name:rule.name, cat:rule.category, score:rule.score}); }
+  DB.certificates.push(newCert);
+  alert('上传成功！本地模拟OCR识别完成：\n证书名称：'+name+'\n颁发机构：'+newCert.org+'\n获得日期：'+newCert.date);
+  renderStudentCerts();
+}
+
+function showCertDetail(id) {
+  const c = DB.certificates.find(x => x.id === id);
+  if (!c) return;
+  const score = c.scores.reduce((s,x) => s+x.score, 0);
+  let html = `<h3>证书详情</h3>
+    <table class="desc-table">
+      <tr><td>证书名称</td><td>${c.name}</td></tr>
+      <tr><td>颁发机构</td><td>${c.org}</td></tr>
+      <tr><td>获得日期</td><td>${c.date}</td></tr>
+      <tr><td>证书编号</td><td>${c.number||'-'}</td></tr>
+      <tr><td>OCR状态</td><td>${tag(c.ocr)}</td></tr>
+      <tr><td>重复标记</td><td>${tag(c.dup)}</td></tr>
+    </table>
+    <h3 style="margin-top:20px;">加分核算明细</h3>`;
+  if (c.scores.length === 0) { html += `<div class="empty">未匹配到加分规则</div>`; }
+  else {
+    html += `<table><tr><th>规则名称</th><th>类别</th><th>分值</th></tr>`;
+    c.scores.forEach(s => { html += `<tr><td>${s.name}</td><td>${s.cat}</td><td>${s.score}分</td></tr>`; });
+    html += `</table><div class="total-score">合计加分: ${score}分</div>`;
+  }
+  setMain(html);
+}
+
+// ========== 学生端-我的申报 ==========
+function renderStudentDecls() {
+  const decls = DB.declarations.filter(d => d.student === currentUser.no);
+  let html = `<h3>我的申报</h3>
+    <button class="btn btn-sm btn-primary mb-15" onclick="renderGenerateDecl();document.querySelectorAll('#menuList li').forEach(li=>li.classList.remove('active'));document.querySelectorAll('#menuList li')[2].classList.add('active');">生成新申报表</button>`;
+  if (decls.length === 0) { html += `<div class="empty">暂无申报记录</div>`; }
+  else {
+    html += `<table><tr><th>学期</th><th>状态</th><th>合计加分</th><th>提交时间</th><th>操作</th></tr>`;
+    decls.forEach(d => {
+      html += `<tr><td>${d.semester}</td><td>${tag(d.status)}</td><td>${d.score}分</td><td>${d.submitTime||'-'}</td><td>`;
+      html += `<button class="btn btn-sm btn-primary" onclick="showDeclDetail('${d.id}')">详情</button>`;
+      if (d.status === '草稿') html += ` <button class="btn btn-sm btn-success" onclick="submitDecl('${d.id}')">提交</button>`;
+      if (d.status === '待审核') html += ` <button class="btn btn-sm btn-warning" onclick="withdrawDecl('${d.id}')">撤回</button>`;
+      html += `</td></tr>`;
+    });
+    html += `</table>`;
+  }
+  setMain(html);
+}
+
+function showDeclDetail(id) {
+  const d = DB.declarations.find(x => x.id === id);
+  if (!d) return;
+  const student = DB.students.find(s => s.no === d.student);
+  let html = `<h3>申报详情</h3>
+    <table class="desc-table">
+      <tr><td>学期</td><td>${d.semester}</td></tr>
+      <tr><td>状态</td><td>${tag(d.status)}</td></tr>
+      <tr><td>合计加分</td><td>${d.score}分</td></tr>
+      <tr><td>提交时间</td><td>${d.submitTime||'-'}</td></tr>
+    </table>
+    <h3 style="margin-top:20px;">证书明细</h3>`;
+  d.materials.forEach(mid => {
+    const c = DB.certificates.find(x => x.id === mid);
+    if (c) {
+      html += `<div class="card"><div class="card-title">${c.name}</div>`;
+      if (c.scores.length > 0) {
+        html += `<table><tr><th>规则</th><th>类别</th><th>分值</th></tr>`;
+        c.scores.forEach(s => { html += `<tr><td>${s.name}</td><td>${s.cat}</td><td>${s.score}</td></tr>`; });
+        html += `</table>`;
+      }
+      html += `</div>`;
+    }
+  });
+  if (d.status === '已驳回' && d.opinion) {
+    html += `<div class="card" style="border-left:4px solid #f56c6c;"><div class="card-title">驳回原因</div><p>${d.opinion}</p><p style="color:#909399;margin-top:8px;">审核人：${d.teacher}</p></div>`;
+  }
+  if (d.status === '已通过') {
+    html += `<div class="card" style="border-left:4px solid #67c23a;"><div class="card-title">审核信息</div><p style="color:#909399;">审核人：${d.teacher}</p></div>`;
+  }
+  setMain(html);
+}
+
+function submitDecl(id) {
+  const d = DB.declarations.find(x => x.id === id);
+  if (d) { d.status = '待审核'; d.submitTime = new Date().toLocaleString('zh-CN').replace(/\//g,'-'); alert('提交成功！'); renderStudentDecls(); }
+}
+function withdrawDecl(id) {
+  const d = DB.declarations.find(x => x.id === id);
+  if (d) { d.status = '草稿'; d.submitTime = null; alert('撤回成功！'); renderStudentDecls(); }
+}
+
+// ========== 学生端-生成申报表 ==========
+function renderGenerateDecl() {
+  const certs = DB.certificates.filter(c => c.student === currentUser.no && c.ocr === '识别成功');
+  let html = `<h3>生成申报表</h3>
+    <div class="card">
+      <div class="form-item"><label>学期</label><input id="semester" value="2026-2027-1"></div>
+      <div class="form-item"><label>选择证书</label>
+        <div style="margin-top:8px;">`;
+  certs.forEach(c => {
+    const score = c.scores.reduce((s,x) => s+x.score, 0);
+    html += `<div class="flex-between" style="padding:8px 0;border-bottom:1px solid #f0f0f0;">
+      <label><input type="checkbox" value="${c.id}" class="cert-check"> ${c.name} (${c.date})</label>
+      <span style="color:#409eff;">${score}分</span></div>`;
+  });
+  html += `</div></div><button class="btn btn-primary" style="width:auto;padding:10px 30px;" onclick="doGenerate()">生成预览</button></div>
+    <div id="preview"></div>`;
+  setMain(html);
+}
+
+function doGenerate() {
+  const checked = Array.from(document.querySelectorAll('.cert-check:checked')).map(c => c.value);
+  if (checked.length === 0) { alert('请至少选择一份证书'); return; }
+  const semester = document.getElementById('semester').value;
+  let total = 0;
+  let html = `<h3 style="margin-top:20px;">申报表预览</h3>
+    <table class="desc-table">
+      <tr><td>学号</td><td>${currentUser.no}</td></tr>
+      <tr><td>姓名</td><td>${currentUser.name}</td></tr>
+      <tr><td>班级</td><td>${currentUser.class}</td></tr>
+      <tr><td>专业</td><td>${currentUser.major}</td></tr>
+    </table>`;
+  checked.forEach(mid => {
+    const c = DB.certificates.find(x => x.id === mid);
+    if (c) {
+      html += `<div class="card"><div class="card-title">${c.name}</div><table><tr><th>规则</th><th>类别</th><th>分值</th></tr>`;
+      c.scores.forEach(s => { html += `<tr><td>${s.name}</td><td>${s.cat}</td><td>${s.score}</td></tr>`; total += s.score; });
+      html += `</table></div>`;
+    }
+  });
+  html += `<div class="total-score">合计加分: ${total}分</div>
+    <button class="btn btn-success" style="width:auto;padding:10px 30px;margin-top:15px;" onclick="doSubmitDecl('${semester}', ${JSON.stringify(checked).replace(/"/g,'&quot;')})">提交申报</button>`;
+  document.getElementById('preview').innerHTML = html;
+}
+
+function doSubmitDecl(semester, materialIds) {
+  const id = 'd' + Date.now();
+  let score = 0;
+  materialIds.forEach(mid => { const c = DB.certificates.find(x => x.id === mid); if (c) c.scores.forEach(s => score += s.score); });
+  DB.declarations.push({id, student:currentUser.no, semester, status:'待审核', score, materials:materialIds, submitTime:new Date().toLocaleString('zh-CN').replace(/\//g,'-'), teacher:null, opinion:null});
+  alert('提交成功！');
+  renderStudentDecls();
+  document.querySelectorAll('#menuList li').forEach(li => li.classList.remove('active'));
+  document.querySelectorAll('#menuList li')[1].classList.add('active');
+}
+
+// ========== 教师端-待审核 ==========
+function renderPending() {
+  const myClasses = currentUser.classes;
+  const decls = DB.declarations.filter(d => d.status === '待审核' && DB.students.some(s => s.no === d.student && myClasses.includes(s.class)));
+  let html = `<h3>待审核申报</h3>`;
+  if (decls.length === 0) { html += `<div class="empty">暂无待审核申报</div>`; }
+  else {
+    html += `<table><tr><th>学号</th><th>姓名</th><th>班级</th><th>学期</th><th>加分</th><th>提交时间</th><th>操作</th></tr>`;
+    decls.forEach(d => {
+      const s = DB.students.find(x => x.no === d.student);
+      html += `<tr><td>${d.student}</td><td>${s?s.name:''}</td><td>${s?s.class:''}</td><td>${d.semester}</td><td>${d.score}分</td><td>${d.submitTime}</td><td><button class="btn btn-sm btn-primary" onclick="showAuditDetail('${d.id}')">审核</button></td></tr>`;
+    });
+    html += `</table>`;
+  }
+  setMain(html);
+}
+
+function showAuditDetail(id) {
+  const d = DB.declarations.find(x => x.id === id);
+  if (!d) return;
+  const s = DB.students.find(x => x.no === d.student);
+  let html = `<h3>审核申报</h3>
+    <table class="desc-table">
+      <tr><td>学号</td><td>${d.student}</td></tr>
+      <tr><td>姓名</td><td>${s?s.name:''}</td></tr>
+      <tr><td>班级</td><td>${s?s.class:''}</td></tr>
+      <tr><td>合计加分</td><td>${d.score}分</td></tr>
+    </table>
+    <h3 style="margin-top:20px;">证书明细</h3>`;
+  d.materials.forEach(mid => {
+    const c = DB.certificates.find(x => x.id === mid);
+    if (c) {
+      html += `<div class="card"><div class="card-title">${c.name}</div><table><tr><th>规则</th><th>类别</th><th>分值</th></tr>`;
+      c.scores.forEach(sc => { html += `<tr><td>${sc.name}</td><td>${sc.cat}</td><td>${sc.score}</td></tr>`; });
+      html += `</table></div>`;
+    }
+  });
+  html += `<div class="card"><div class="form-item"><label>驳回意见</label><textarea id="opinion" rows="3" placeholder="驳回时必填"></textarea></div>
+    <button class="btn btn-success" style="width:auto;padding:10px 30px;" onclick="doApprove('${id}')">审核通过</button>
+    <button class="btn btn-danger" style="width:auto;padding:10px 30px;margin-left:10px;" onclick="doReject('${id}')">驳回</button></div>`;
+  setMain(html);
+}
+
+function doApprove(id) {
+  const d = DB.declarations.find(x => x.id === id);
+  if (d) { d.status = '已通过'; d.teacher = currentUser.no; d.opinion = ''; alert('审核通过！'); renderPending(); }
+}
+function doReject(id) {
+  const opinion = document.getElementById('opinion').value;
+  if (!opinion.trim()) { alert('请填写驳回意见'); return; }
+  const d = DB.declarations.find(x => x.id === id);
+  if (d) { d.status = '已驳回'; d.teacher = currentUser.no; d.opinion = opinion; alert('已驳回！'); renderPending(); }
+}
+
+// ========== 教师端-AI预审 ==========
+function renderPrecheck() {
+  const myClasses = currentUser.classes;
+  const decls = DB.declarations.filter(d => d.status === '待审核' && DB.students.some(s => s.no === d.student && myClasses.includes(s.class)));
+  let html = `<h3>AI预审（本地模拟）</h3><div class="card">
+    <div class="form-item"><label>选择申报（最多50份）</label><div style="margin-top:8px;">`;
+  decls.forEach(d => {
+    const s = DB.students.find(x => x.no === d.student);
+    html += `<div class="flex-between" style="padding:8px 0;border-bottom:1px solid #f0f0f0;">
+      <label><input type="checkbox" value="${d.id}" class="precheck-check"> ${s?s.name:''} - ${d.semester} (${d.score}分)</label></div>`;
+  });
+  html += `</div></div><button class="btn btn-primary" style="width:auto;padding:10px 30px;" onclick="doPrecheck()">开始预审</button></div><div id="precheckResult"></div>`;
+  setMain(html);
+}
+
+function doPrecheck() {
+  const checked = Array.from(document.querySelectorAll('.precheck-check:checked')).map(c => c.value);
+  if (checked.length === 0) { alert('请选择申报'); return; }
+  let html = `<h3 style="margin-top:20px;">预审结果</h3>`;
+  checked.forEach(did => {
+    const d = DB.declarations.find(x => x.id === did);
+    if (!d) return;
+    const checks = [];
+    checks.push({name:'信息完整性', pass:true, problem:''});
+    checks.push({name:'证书有效期', pass:true, problem:''});
+    checks.push({name:'规则匹配性', pass:true, problem:''});
+    checks.push({name:'重复证书检测', pass:true, problem:''});
+    checks.push({name:'材料形式合规性', pass:true, problem:''});
+    const hasIssue = checks.some(c => !c.pass);
+    const verdict = hasIssue ? '不通过' : '通过';
+    html += `<div class="card"><div class="card-title">申报: ${d.student} <span class="tag ${hasIssue?'tag-danger':'tag-success'}" style="margin-left:10px;">${verdict}</span></div>`;
+    checks.forEach(c => {
+      html += `<div class="check-item ${c.pass?'':'fail'}"><div class="flex-between"><strong>${c.name}</strong><span class="tag ${c.pass?'tag-success':'tag-danger'}">${c.pass?'通过':'未通过'}</span></div>${c.problem?`<p style="color:#f56c6c;margin-top:4px;">${c.problem}</p>`:''}</div>`;
+    });
+    html += `</div>`;
+  });
+  document.getElementById('precheckResult').innerHTML = html;
+}
+
+// ========== 教师端-排名 ==========
+function renderRanking() {
+  let html = `<h3>排名计算</h3><div class="card">
+    <div class="form-row">
+      <div><label>维度</label><select id="scope"><option>班级</option><option>专业</option><option>年级</option></select></div>
+      <div><label>范围</label><input id="scopeValue" placeholder="如 计算机1班" value="计算机1班"></div>
+      <div><label>学期</label><input id="rankSemester" value="2026-2027-1"></div>
+    </div>
+    <button class="btn btn-primary" style="width:auto;padding:10px 30px;" onclick="doCalculateRank()">计算排名</button>
+  </div><div id="rankResult"></div>`;
+  setMain(html);
+}
+
+function doCalculateRank() {
+  const scope = document.getElementById('scope').value;
+  const scopeValue = document.getElementById('scopeValue').value;
+  const semester = document.getElementById('rankSemester').value;
+  const passedDecls = DB.declarations.filter(d => d.status === '已通过' && d.semester === semester);
+  let students = [];
+  passedDecls.forEach(d => {
+    const s = DB.students.find(x => x.no === d.student);
+    if (!s) return;
+    if (scope === '班级' && s.class !== scopeValue) return;
+    if (scope === '专业' && s.major !== scopeValue) return;
+    if (scope === '年级' && s.grade !== scopeValue) return;
+    students.push({no:s.no, name:s.name, class:s.class, score:d.score});
+  });
+  students.sort((a,b) => b.score - a.score);
+  let rank = 0, prevScore = null;
+  students.forEach((s, i) => {
+    if (prevScore === null || s.score !== prevScore) { rank = i + 1; prevScore = s.score; }
+    s.rank = rank;
+  });
+  let html = `<h3 style="margin-top:20px;">排名结果（${scope}: ${scopeValue}）</h3>`;
+  if (students.length === 0) { html += `<div class="empty">暂无数据</div>`; }
+  else {
+    html += `<table><tr><th>排名</th><th>学号</th><th>姓名</th><th>班级</th><th>综测总分</th></tr>`;
+    students.forEach(s => { html += `<tr><td>${s.rank}</td><td>${s.no}</td><td>${s.name}</td><td>${s.class}</td><td>${s.score}分</td></tr>`; });
+    html += `</table>`;
+  }
+  document.getElementById('rankResult').innerHTML = html;
+}
+
+// ========== 教师端-报表 ==========
+function renderReports() {
+  let html = `<h3>报表导出</h3><div class="card">
+    <div class="form-row">
+      <div><label>维度</label><select id="reportScope"><option>班级</option><option>专业</option></select></div>
+      <div><label>学期</label><input id="reportSemester" value="2026-2027-1"></div>
+    </div>
+    <div class="form-item"><label>选择范围</label>
+      <div style="margin-top:8px;">
+        <label><input type="checkbox" value="计算机1班" class="report-check"> 计算机1班</label><br>
+        <label><input type="checkbox" value="计算机2班" class="report-check"> 计算机2班</label><br>
+        <label><input type="checkbox" value="软件1班" class="report-check"> 软件1班</label><br>
+        <label><input type="checkbox" value="计算机科学与技术" class="report-check"> 计算机科学与技术（专业）</label>
+      </div>
+    </div>
+    <button class="btn btn-primary" style="width:auto;padding:10px 30px;" onclick="doExport()">导出Excel</button>
+  </div>`;
+  setMain(html);
+}
+
+function doExport() {
+  alert('Excel报表已生成！\n\n文件名：综测排名_范围_20261101.xlsx\n\n（Demo环境模拟导出，实际环境将下载.xlsx文件）');
+}
+
+// ========== 管理端-规则管理 ==========
+function renderRules() {
+  let html = `<h3>加分规则管理</h3>
+    <button class="btn btn-sm btn-primary mb-15" onclick="openRuleDialog()">新增规则</button>
+    <table><tr><th>规则名称</th><th>匹配关键词</th><th>匹配机构</th><th>分值</th><th>类别</th><th>上限</th><th>有效期</th><th>状态</th><th>操作</th></tr>`;
+  DB.rules.forEach(r => {
+    html += `<tr><td>${r.name}</td><td>${r.keyword}</td><td>${r.org||'不限'}</td><td>${r.score}</td><td>${r.category}</td><td>${r.cap}</td><td>${r.months?r.months+'月':'长期'}</td><td>${tag(r.status)}</td><td><button class="btn btn-sm btn-primary" onclick="openRuleDialog('${r.id}')">编辑</button> <button class="btn btn-sm btn-danger" onclick="deleteRule('${r.id}')">删除</button></td></tr>`;
+  });
+  html += `</table>`;
+  setMain(html);
+}
+
+function openRuleDialog(id) {
+  const r = id ? DB.rules.find(x => x.id === id) : {name:'',keyword:'',org:'',score:1.0,category:'学科竞赛',cap:10.0,months:48,status:'启用'};
+  document.getElementById('modalContent').innerHTML = `
+    <h3>${id?'编辑规则':'新增规则'}</h3>
+    <div class="form-item"><label>规则名称</label><input id="rName" value="${r.name}"></div>
+    <div class="form-item"><label>匹配关键词</label><input id="rKeyword" value="${r.keyword}"></div>
+    <div class="form-item"><label>匹配机构</label><input id="rOrg" value="${r.org||''}" placeholder="留空表示不限"></div>
+    <div class="form-item"><label>加分分值</label><input id="rScore" type="number" step="0.5" value="${r.score}"></div>
+    <div class="form-item"><label>类别</label><select id="rCat"><option ${r.category==='学科竞赛'?'selected':''}>学科竞赛</option><option ${r.category==='文体活动'?'selected':''}>文体活动</option><option ${r.category==='社会实践'?'selected':''}>社会实践</option><option ${r.category==='荣誉称号'?'selected':''}>荣誉称号</option><option ${r.category==='其他'?'selected':''}>其他</option></select></div>
+    <div class="form-item"><label>类别上限</label><input id="rCap" type="number" step="0.5" value="${r.cap}"></div>
+    <div class="form-item"><label>有效期(月)</label><input id="rMonths" type="number" value="${r.months||''}" placeholder="留空表示长期"></div>
+    <div class="flex" style="margin-top:20px;"><button class="btn btn-primary" onclick="saveRule('${id||''}')">保存</button><button class="btn btn-sm" style="background:#909399;margin-left:10px;" onclick="closeModal()">取消</button></div>`;
+  document.getElementById('modalOverlay').style.display = 'block';
+}
+
+function saveRule(id) {
+  const data = {name:document.getElementById('rName').value, keyword:document.getElementById('rKeyword').value, org:document.getElementById('rOrg').value||null, score:parseFloat(document.getElementById('rScore').value), category:document.getElementById('rCat').value, cap:parseFloat(document.getElementById('rCap').value), months:parseInt(document.getElementById('rMonths').value)||null, status:'启用'};
+  if (id) { Object.assign(DB.rules.find(r=>r.id===id), data); }
+  else { DB.rules.push({id:'r'+Date.now(), ...data}); }
+  closeModal(); renderRules(); alert('保存成功！');
+}
+
+function deleteRule(id) {
+  if (confirm('确认删除？')) { DB.rules = DB.rules.filter(r => r.id !== id); renderRules(); }
+}
+
+function closeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
+</script>
+</body>
+</html>
